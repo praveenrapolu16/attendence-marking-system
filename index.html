@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartTrack Pro | Voice-Enabled Salary System</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <h1>SmartTrack Pro</h1>
+                <p>Voice-Enabled Salary & Attendance System</p>
+            </div>
+            <div id="currentTime">Loading...</div>
+        </div>
+
+        <div class="main-content">
+            <!-- Left Panel - Salary Information -->
+            <div class="left-panel" id="salaryPanel" style="display: none;">
+                <div class="salary-card">
+                    <div class="salary-header">
+                        <h3>💰 Salary Overview</h3>
+                        <div id="salaryPeriod">Current Month</div>
+                        <div class="net-salary" id="netSalary">₹0.00</div>
+                        <div>Net Salary After Deductions</div>
+                    </div>
+
+                    <div class="salary-item">
+                        <span>Basic Salary:</span>
+                        <span id="basicSalary">₹0.00</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Overtime Bonus:</span>
+                        <span id="overtimeBonus">₹0.00</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Performance Bonus:</span>
+                        <span id="performanceBonus">₹0.00</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Attendance Deduction:</span>
+                        <span style="color: #ef4444;" id="attendanceDeduction">-₹0.00</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Late Deduction:</span>
+                        <span style="color: #ef4444;" id="lateDeduction">-₹0.00</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Tax Deduction:</span>
+                        <span style="color: #ef4444;" id="taxDeduction">-₹0.00</span>
+                    </div>
+                    <div class="salary-item total">
+                        <span>Net Payable:</span>
+                        <span id="totalPayable">₹0.00</span>
+                    </div>
+                </div>
+
+                <div class="salary-card">
+                    <h3>📊 Attendance Impact</h3>
+                    <div class="salary-item">
+                        <span>Working Days:</span>
+                        <span id="totalWorkingDays">22</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Days Present:</span>
+                        <span style="color: #10b981;" id="daysPresent">0</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Days Absent:</span>
+                        <span style="color: #ef4444;" id="daysAbsent">0</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Attendance %:</span>
+                        <span id="attendancePercentDisplay">0%</span>
+                    </div>
+                    <div class="salary-item">
+                        <span>Late Arrivals:</span>
+                        <span style="color: #ef4444;" id="lateArrivals">0</span>
+                    </div>
+                </div>
+
+                <div class="salary-card">
+                    <h3>🎯 Voice Commands</h3>
+                    <div style="margin-top: 15px;">
+                        <div style="background: #f0f9ff; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                            <strong>"Check In"</strong> - Mark attendance
+                        </div>
+                        <div style="background: #f0f9ff; padding: 10px; border-radius: 5px; margin-bottom: 10px;">
+                            <strong>"Check Out"</strong> - End work day
+                        </div>
+                        <div style="background: #f0f9ff; padding: 10px; border-radius: 5px;">
+                            <strong>"Show Salary"</strong> - View salary details
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Dashboard -->
+            <div class="right-panel">
+                <!-- Login Section -->
+                <div id="loginSection" class="section active">
+                    <h2>🔐 Login</h2>
+                    <div class="form-group">
+                        <label>Professional Role</label>
+                        <select id="loginRole" onchange="updateRoleInfo()">
+                            <option value="">Select your role</option>
+                            <option value="Full Stack Developer">🚀 Full Stack Developer</option>
+                            <option value="Data Analyst">📊 Data Analyst</option>
+                            <option value="App Developer">📱 App Developer</option>
+                            <option value="Graphic Designer">🎨 Graphic Designer</option>
+                            <option value="Cloud Engineer">☁️ Cloud Engineer</option>
+                            <option value="Data Scientist">🔬 Data Scientist</option>
+                            <option value="ML/AI Engineer">🧠 ML/AI Engineer</option>
+                            <option value="Admin">🛡️ System Admin</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="text" id="loginId" placeholder="Enter your ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPass" placeholder="Enter password">
+                    </div>
+                    <button onclick="login()" style="width: 100%;">Login to Dashboard</button>
+                    <div class="link-text" onclick="showRegister()">New User? Create Account</div>
+                </div>
+
+                <!-- Register Section -->
+                <div id="registerSection" class="section">
+                    <h2>👤 Create Account</h2>
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" id="regName" placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" id="regEmail" placeholder="Enter email">
+                    </div>
+                    <div class="form-group">
+                        <label>Employee ID</label>
+                        <input type="text" id="regId" placeholder="Create unique ID">
+                    </div>
+                    <div class="form-group">
+                        <label>Professional Role</label>
+                        <select id="regRole" onchange="updateRoleSalary(this.value)">
+                            <option value="">Select your role</option>
+                            <option value="Full Stack Developer">🚀 Full Stack Developer (₹60K-₹1.5L)</option>
+                            <option value="Data Analyst">📊 Data Analyst (₹40K-₹1.2L)</option>
+                            <option value="App Developer">📱 App Developer (₹50K-₹1.3L)</option>
+                            <option value="Graphic Designer">🎨 Graphic Designer (₹30K-₹80K)</option>
+                            <option value="Cloud Engineer">☁️ Cloud Engineer (₹65K-₹1.6L)</option>
+                            <option value="Data Scientist">🔬 Data Scientist (₹70K-₹1.8L)</option>
+                            <option value="ML/AI Engineer">🧠 ML/AI Engineer (₹80K-₹2L)</option>
+                        </select>
+                    </div>
+
+                    <!-- Salary Setup Section -->
+                    <div class="form-group">
+                        <label>Monthly Base Salary (₹)</label>
+                        <div class="salary-input-group">
+                            <input type="number" id="regBaseSalary" placeholder="Enter monthly salary" min="15000" max="500000" step="5000">
+                            <button type="button" onclick="setAverageSalary()" style="padding: 10px; background: #4cc9f0;">Auto-Fill</button>
+                        </div>
+                        <small>Enter your expected monthly salary or click Auto-Fill for role average</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Expected Working Hours/Day</label>
+                        <input type="number" id="regWorkingHours" placeholder="8" min="4" max="12" value="8">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Expected Overtime Rate (₹/hour)</label>
+                        <input type="number" id="regOvertimeRate" placeholder="500" min="100" max="2000" value="500">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPass" placeholder="Create secure password">
+                    </div>
+
+                    <div class="form-group">
+                        <label>Confirm Password</label>
+                        <input type="password" id="regConfirmPass" placeholder="Confirm password">
+                    </div>
+
+                    <div id="roleSalaryInfo" class="role-salary-info" style="display: none;">
+                        <h4>Role Information</h4>
+                        <div id="roleDetails">Loading role details...</div>
+                    </div>
+
+                    <button onclick="register()" style="width: 100%; background: #10b981;">Create Professional Account</button>
+                    <div class="link-text" onclick="showLogin()">Already have account? Login Here</div>
+                </div>
+
+                <!-- User Dashboard -->
+                <div id="userDashboard" class="section">
+                    <h2>Welcome, <span id="userIdDisplay"></span>! 👋</h2>
+                    <p style="color: #666; margin-bottom: 20px;"><span id="userRoleDisplay"></span> • <span id="userDepartment"></span></p>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div>Present Days</div>
+                            <div class="value" id="presentDays">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>Attendance %</div>
+                            <div class="value" id="attendancePercent">0%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>This Month Salary</div>
+                            <div class="value" style="color: #10b981;" id="monthlySalary">₹0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>Late Arrivals</div>
+                            <div class="value" style="color: #ef4444;" id="lateArrivalsCount">0</div>
+                        </div>
+                    </div>
+
+                    <div class="attendance-actions">
+                        <button class="btn-success" onclick="checkIn()">✅ Check In</button>
+                        <button class="btn-danger" onclick="checkOut()">🚪 Check Out</button>
+                        <button class="btn-accent" onclick="toggleVoiceAssistant()" style="grid-column: span 2;">
+                            🎤 Voice Assistant
+                        </button>
+                    </div>
+
+                    <div style="margin-top: 30px;">
+                        <h3>📅 Recent Activity</h3>
+                        <div id="userHistory" style="margin-top: 10px; max-height: 200px; overflow-y: auto;"></div>
+                    </div>
+
+                    <button onclick="logout()" style="width: 100%; background: #ef4444; margin-top: 20px;">Logout</button>
+                </div>
+
+                <!-- Admin Dashboard -->
+                <div id="adminDashboard" class="section">
+                    <h2>🛡️ Admin Dashboard</h2>
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div>Total Users</div>
+                            <div class="value" id="totalUsers">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>Active Today</div>
+                            <div class="value" id="activeToday">0</div>
+                        </div>
+                        <div class="stat-card">
+                            <div>Total Salary Payout</div>
+                            <div class="value" style="color: #10b981;" id="totalSalaryPayout">₹0</div>
+                        </div>
+                    </div>
+                    <button onclick="logout()" style="width: 100%; background: #ef4444; margin-top: 20px;">Logout</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Voice Assistant Button -->
+    <div class="voice-assistant">
+        <button class="voice-btn" id="voiceButton" onclick="toggleVoiceAssistant()">🎤</button>
+    </div>
+
+    <!-- Voice Status Display -->
+    <div class="voice-status" id="voiceStatus">
+        <div style="font-weight: bold; margin-bottom: 10px; color: #4361ee;">🎤 Voice Assistant</div>
+        <div id="voiceCommandText">Click microphone and say "Check In" or "Check Out"</div>
+        <div id="voiceStatusText" style="margin-top: 10px; font-size: 12px; color: #666;">Ready to listen...</div>
+    </div>
+
+    <script>
+        // Professional Roles with detailed salary information
+        const ROLE_DETAILS = {
+            "Full Stack Developer": {
+                min: 60000,
+                max: 150000,
+                avg: 85000,
+                description: "Develops both frontend and backend applications",
+                hourlyRate: 400,
+                overtimeRate: 600
+            },
+            "Data Analyst": {
+                min: 40000,
+                max: 120000,
+                avg: 70000,
+                description: "Analyzes data to provide business insights",
+                hourlyRate: 350,
+                overtimeRate: 525
+            },
+            "App Developer": {
+                min: 50000,
+                max: 130000,
+                avg: 75000,
+                description: "Develops mobile and desktop applications",
+                hourlyRate: 375,
+                overtimeRate: 563
+            },
+            "Graphic Designer": {
+                min: 30000,
+                max: 80000,
+                avg: 45000,
+                description: "Creates visual content and designs",
+                hourlyRate: 225,
+                overtimeRate: 338
+            },
+            "Cloud Engineer": {
+                min: 65000,
+                max: 160000,
+                avg: 90000,
+                description: "Manages cloud infrastructure and services",
+                hourlyRate: 450,
+                overtimeRate: 675
+            },
+            "Data Scientist": {
+                min: 70000,
+                max: 180000,
+                avg: 100000,
+                description: "Builds predictive models and analyzes complex data",
+                hourlyRate: 500,
+                overtimeRate: 750
+            },
+            "ML/AI Engineer": {
+                min: 80000,
+                max: 200000,
+                avg: 120000,
+                description: "Develops machine learning and AI solutions",
+                hourlyRate: 600,
+                overtimeRate: 900
+            }
+        };
+
+        // Global variables
+        let currentUser = "";
+        let currentRole = "";
+        let currentUserData = {};
+        let voiceRecognition = null;
+        let isListening = false;
+
+        // Update time
+        function updateTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+            const dateString = now.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            document.getElementById('currentTime').innerHTML = `🕒 ${timeString}<br><small>${dateString}</small>`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Show sections
+        function showSection(sectionId) {
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function showRegister() {
+            showSection('registerSection');
+        }
+
+        function showLogin() {
+            showSection('loginSection');
+        }
+
+        // Update role salary information during registration
+        function updateRoleSalary(role) {
+            const salaryInfo = document.getElementById('roleSalaryInfo');
+            const salaryInput = document.getElementById('regBaseSalary');
+            const overtimeInput = document.getElementById('regOvertimeRate');
+            
+            if (role && ROLE_DETAILS[role]) {
+                const roleData = ROLE_DETAILS[role];
+                salaryInfo.style.display = 'block';
+                salaryInfo.innerHTML = `
+                    <h4>${role} Information</h4>
+                    <p><strong>Description:</strong> ${roleData.description}</p>
+                    <p><strong>Salary Range:</strong> ₹${roleData.min.toLocaleString('en-IN')} - ₹${roleData.max.toLocaleString('en-IN')}</p>
+                    <p><strong>Average Salary:</strong> ₹${roleData.avg.toLocaleString('en-IN')}</p>
+                    <p><strong>Hourly Rate:</strong> ₹${roleData.hourlyRate}/hour</p>
+                    <p><strong>Overtime Rate:</strong> ₹${roleData.overtimeRate}/hour</p>
+                `;
+                
+                // Set default salary and overtime
+                salaryInput.value = roleData.avg;
+                overtimeInput.value = roleData.overtimeRate;
+            } else {
+                salaryInfo.style.display = 'none';
+            }
+        }
+
+        function setAverageSalary() {
+            const role = document.getElementById('regRole').value;
+            if (role && ROLE_DETAILS[role]) {
+                document.getElementById('regBaseSalary').value = ROLE_DETAILS[role].avg;
+                document.getElementById('regOvertimeRate').value = ROLE_DETAILS[role].overtimeRate;
+            }
+        }
+
+        // Enhanced Registration with Salary Details
+        function register() {
+            const name = document.getElementById('regName').value.trim();
+            const email = document.getElementById('regEmail').value.trim();
+            const id = document.getElementById('regId').value.trim();
+            const role = document.getElementById('regRole').value;
+            const baseSalary = parseFloat(document.getElementById('regBaseSalary').value);
+            const workingHours = parseInt(document.getElementById('regWorkingHours').value);
+            const overtimeRate = parseFloat(document.getElementById('regOvertimeRate').value);
+            const password = document.getElementById('regPass').value;
+            const confirmPassword = document.getElementById('regConfirmPass').value;
+
+            // Validation
+            if (!name || !email || !id || !role || !baseSalary || !password || !confirmPassword) {
+                showNotification('Please fill all required fields', 'error');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                showNotification('Passwords do not match', 'error');
+                return;
+            }
+
+            if (baseSalary < 15000 || baseSalary > 500000) {
+                showNotification('Salary must be between ₹15,000 and ₹5,00,000', 'error');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            
+            if (users.find(u => u.id === id)) {
+                showNotification('User ID already exists', 'error');
+                return;
+            }
+
+            // Create user with salary details
+            const user = {
+                name: name,
+                email: email,
+                id: id,
+                role: role,
+                baseSalary: baseSalary,
+                workingHours: workingHours || 8,
+                overtimeRate: overtimeRate || 500,
+                password: password,
+                department: 'Professional Services',
+                joinDate: new Date().toISOString().split('T')[0],
+                salaryHistory: []
+            };
+
+            users.push(user);
+            localStorage.setItem("users", JSON.stringify(users));
+            
+            // Initialize attendance data
+            localStorage.setItem(`${role}_${id}`, JSON.stringify([]));
+            
+            showNotification(`Account created successfully! Welcome ${name}`, 'success');
+            
+            // Auto-fill login form
+            document.getElementById('loginRole').value = role;
+            document.getElementById('loginId').value = id;
+            document.getElementById('loginPass').value = password;
+            
+            showLogin();
+        }
+
+        // Login function
+        function login() {
+            const role = document.getElementById('loginRole').value;
+            const id = document.getElementById('loginId').value.trim();
+            const password = document.getElementById('loginPass').value;
+
+            // Admin login
+            if (role === "Admin" && id === "admin" && password === "admin123") {
+                currentUser = "admin";
+                currentRole = "Admin";
+                currentUserData = { name: "System Administrator", role: "Admin", department: "Administration" };
+                document.getElementById('salaryPanel').style.display = 'none';
+                showSection('adminDashboard');
+                loadAdminOverview();
+                showNotification('Admin login successful!', 'success');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            let user = users.find(u => u.id === id && u.password === password && u.role === role);
+
+            if (user) {
+                currentUser = `${role}_${id}`;
+                currentRole = role;
+                currentUserData = user;
+                
+                // Show salary panel
+                document.getElementById('salaryPanel').style.display = 'block';
+                
+                // Update user dashboard
+                document.getElementById('userIdDisplay').textContent = user.name;
+                document.getElementById('userRoleDisplay').textContent = user.role;
+                document.getElementById('userDepartment').textContent = user.department || 'Not specified';
+                
+                showSection('userDashboard');
+                showNotification(`Welcome back, ${user.name}!`, 'success');
+                
+                // Load user data and calculate salary
+                loadUserData();
+                calculateSalary();
+            } else {
+                showNotification('Invalid credentials', 'error');
+            }
+        }
+
+        function logout() {
+            currentUser = "";
+            currentRole = "";
+            currentUserData = {};
+            document.getElementById('salaryPanel').style.display = 'none';
+            showSection('loginSection');
+            showNotification('Logged out successfully', 'info');
+            
+            // Stop voice recognition if active
+            if (voiceRecognition && isListening) {
+                voiceRecognition.stop();
+                isListening = false;
+                document.getElementById('voiceButton').classList.remove('listening');
+                document.getElementById('voiceStatus').classList.remove('active');
+            }
+        }
+
+        // Salary Calculation
+        function calculateSalary() {
+            if (!currentUser) return;
+
+            // Get attendance data
+            let data = JSON.parse(localStorage.getItem(currentUser)) || [];
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            
+            // Filter this month's data
+            const monthData = data.filter(record => {
+                const recordDate = new Date(record.timestamp || record.date);
+                return recordDate.getMonth() === currentMonth && 
+                       recordDate.getFullYear() === currentYear;
+            });
+            
+            // Calculate attendance metrics
+            const presentDays = new Set();
+            const checkInTimes = [];
+            const workingDaysThisMonth = 22;
+            
+            monthData.forEach(record => {
+                if (record.type === "Check In") {
+                    presentDays.add(record.date);
+                    
+                    // Check for late arrival (after 10:00 AM)
+                    const checkInTime = new Date(record.timestamp || `${record.date} ${record.time}`);
+                    if (checkInTime.getHours() >= 10 && checkInTime.getMinutes() > 0) {
+                        checkInTimes.push(checkInTime);
+                    }
+                }
+            });
+            
+            const daysPresent = presentDays.size;
+            const daysAbsent = workingDaysThisMonth - daysPresent;
+            const attendancePercentage = (daysPresent / workingDaysThisMonth) * 100;
+            
+            // Late arrivals
+            const lateArrivalsCount = checkInTimes.length;
+            
+            // Get user salary details
+            const baseSalary = currentUserData.baseSalary || 50000;
+            const dailyRate = baseSalary / workingDaysThisMonth;
+            const hourlyRate = baseSalary / (workingDaysThisMonth * (currentUserData.workingHours || 8));
+            const overtimeRate = currentUserData.overtimeRate || 500;
+            
+            // Calculate bonuses and deductions
+            const overtimeBonus = (daysPresent * 1.5 * hourlyRate); // Assume 1.5 hours overtime per day
+            
+            let performanceBonus = 0;
+            if (attendancePercentage >= 95) performanceBonus = baseSalary * 0.15;
+            else if (attendancePercentage >= 90) performanceBonus = baseSalary * 0.10;
+            else if (attendancePercentage >= 85) performanceBonus = baseSalary * 0.05;
+            
+            const attendanceDeduction = daysAbsent * dailyRate;
+            const lateDeduction = lateArrivalsCount * 500;
+            const taxDeduction = baseSalary * 0.10;
+            
+            const grossSalary = baseSalary + overtimeBonus + performanceBonus;
+            const netSalary = grossSalary - attendanceDeduction - lateDeduction - taxDeduction;
+            
+            // Update UI
+            updateSalaryUI({
+                baseSalary,
+                overtimeBonus,
+                performanceBonus,
+                attendanceDeduction,
+                lateDeduction,
+                taxDeduction,
+                netSalary,
+                daysPresent,
+                daysAbsent,
+                attendancePercentage,
+                workingDaysThisMonth,
+                lateArrivalsCount
+            });
+        }
+
+        function updateSalaryUI(data) {
+            // Format currency
+            const formatCurrency = (amount) => `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            
+            // Update salary display
+            document.getElementById('netSalary').textContent = formatCurrency(data.netSalary);
+            document.getElementById('basicSalary').textContent = formatCurrency(data.baseSalary);
+            document.getElementById('overtimeBonus').textContent = formatCurrency(data.overtimeBonus);
+            document.getElementById('performanceBonus').textContent = formatCurrency(data.performanceBonus);
+            document.getElementById('attendanceDeduction').textContent = formatCurrency(data.attendanceDeduction);
+            document.getElementById('lateDeduction').textContent = formatCurrency(data.lateDeduction);
+            document.getElementById('taxDeduction').textContent = formatCurrency(data.taxDeduction);
+            document.getElementById('totalPayable').textContent = formatCurrency(data.netSalary);
+            
+            // Update attendance impact
+            document.getElementById('totalWorkingDays').textContent = data.workingDaysThisMonth;
+            document.getElementById('daysPresent').textContent = data.daysPresent;
+            document.getElementById('daysAbsent').textContent = data.daysAbsent;
+            document.getElementById('attendancePercentDisplay').textContent = `${data.attendancePercentage.toFixed(1)}%`;
+            document.getElementById('lateArrivals').textContent = data.lateArrivalsCount;
+            
+            // Update dashboard stats
+            document.getElementById('presentDays').textContent = data.daysPresent;
+            document.getElementById('attendancePercent').textContent = `${data.attendancePercentage.toFixed(1)}%`;
+            document.getElementById('monthlySalary').textContent = formatCurrency(data.netSalary);
+            document.getElementById('lateArrivalsCount').textContent = data.lateArrivalsCount;
+            
+            // Update salary period
+            const now = new Date();
+            const monthNames = ["January", "February", "March", "April", "May", "June",
+                              "July", "August", "September", "October", "November", "December"];
+            document.getElementById('salaryPeriod').textContent = 
+                `${monthNames[now.getMonth()]} ${now.getFullYear()}`;
+        }
+
+        // Voice Assistant Functions
+        function toggleVoiceAssistant() {
+            const voiceButton = document.getElementById('voiceButton');
+            const voiceStatus = document.getElementById('voiceStatus');
+            
+            if (!isListening) {
+                startVoiceRecognition();
+                voiceButton.classList.add('listening');
+                voiceStatus.classList.add('active');
+                voiceStatus.querySelector('#voiceStatusText').textContent = 'Listening... Speak now!';
+            } else {
+                stopVoiceRecognition();
+                voiceButton.classList.remove('listening');
+                voiceStatus.classList.remove('active');
+            }
+        }
+
+        function startVoiceRecognition() {
+            if (!('webkitSpeechRecognition' in window)) {
+                showNotification('Voice recognition requires Chrome browser', 'error');
+                return;
+            }
+            
+            voiceRecognition = new webkitSpeechRecognition();
+            voiceRecognition.continuous = true;
+            voiceRecognition.interimResults = true;
+            voiceRecognition.lang = 'en-US';
+            
+            voiceRecognition.onstart = function() {
+                isListening = true;
+                document.getElementById('voiceStatusText').textContent = '🎤 Listening... Say "Check In" or "Check Out"';
+            };
+            
+            voiceRecognition.onresult = function(event) {
+                let interimTranscript = '';
+                let finalTranscript = '';
+                
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        finalTranscript += event.results[i][0].transcript;
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                
+                const commandText = document.getElementById('voiceCommandText');
+                commandText.innerHTML = `🗣️ You said: <strong>"${finalTranscript || interimTranscript}"</strong>`;
+                
+                // Process voice commands
+                if (finalTranscript) {
+                    processVoiceCommand(finalTranscript.toLowerCase());
+                }
+            };
+            
+            voiceRecognition.onerror = function(event) {
+                console.error('Voice recognition error:', event.error);
+                document.getElementById('voiceStatusText').textContent = 'Error: ' + event.error;
+                stopVoiceRecognition();
+            };
+            
+            voiceRecognition.onend = function() {
+                if (isListening) {
+                    // Restart recognition if it ended unexpectedly
+                    setTimeout(startVoiceRecognition, 100);
+                }
+            };
+            
+            voiceRecognition.start();
+        }
+
+        function stopVoiceRecognition() {
+            if (voiceRecognition) {
+                voiceRecognition.stop();
+            }
+            isListening = false;
+        }
+
+        function processVoiceCommand(command) {
+            document.getElementById('voiceStatusText').innerHTML = 
+                `✅ Processing: <strong>"${command}"</strong>`;
+            
+            if (command.includes('check in') || command.includes('checkin') || command.includes('start work')) {
+                setTimeout(() => {
+                    checkIn();
+                    document.getElementById('voiceStatusText').innerHTML = 
+                        '✅ Checked In successfully via voice!';
+                    showNotification('Checked In via voice command!', 'success');
+                }, 500);
+            }
+            else if (command.includes('check out') || command.includes('checkout') || command.includes('end work')) {
+                setTimeout(() => {
+                    checkOut();
+                    document.getElementById('voiceStatusText').innerHTML = 
+                        '✅ Checked Out successfully via voice!';
+                    showNotification('Checked Out via voice command!', 'success');
+                }, 500);
+            }
+            else if (command.includes('show salary') || command.includes('salary') || command.includes('pay')) {
+                document.getElementById('voiceStatusText').innerHTML = 
+                    '📊 Showing salary details...';
+                calculateSalary();
+                showNotification('Salary details updated via voice!', 'info');
+            }
+            else if (command.includes('logout') || command.includes('sign out')) {
+                document.getElementById('voiceStatusText').innerHTML = 
+                    '👋 Logging out via voice command...';
+                setTimeout(logout, 1000);
+            }
+            else if (command.includes('help') || command.includes('commands')) {
+                document.getElementById('voiceStatusText').innerHTML = 
+                    'ℹ️ Available commands: "Check In", "Check Out", "Show Salary", "Logout"';
+            }
+            else {
+                document.getElementById('voiceStatusText').innerHTML = 
+                    '❓ Command not recognized. Try: "Check In", "Check Out"';
+            }
+            
+            // Reset after 3 seconds
+            setTimeout(() => {
+                if (isListening) {
+                    document.getElementById('voiceStatusText').textContent = 'Listening... Say "Check In" or "Check Out"';
+                }
+            }, 3000);
+        }
+
+        // Attendance functions
+        function saveAttendance(type) {
+            if (!currentUser) {
+                showNotification('Please login first', 'error');
+                return;
+            }
+
+            let data = JSON.parse(localStorage.getItem(currentUser)) || [];
+            const now = new Date();
+            
+            const record = {
+                type: type,
+                date: now.toLocaleDateString(),
+                time: now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                timestamp: now.toISOString(),
+                dayOfWeek: now.toLocaleDateString('en-US', { weekday: 'long' }),
+                viaVoice: isListening ? 'Voice' : 'Manual'
+            };
+
+            data.push(record);
+            localStorage.setItem(currentUser, JSON.stringify(data));
+            
+            const action = type === "Check In" ? "started" : "ended";
+            showNotification(`Work ${action} at ${record.time}`, 'success');
+            
+            loadUserData();
+            calculateSalary();
+        }
+
+        function checkIn() {
+            saveAttendance("Check In");
+        }
+
+        function checkOut() {
+            saveAttendance("Check Out");
+        }
+
+        function loadUserData() {
+            if (!currentUser) return;
+
+            let data = JSON.parse(localStorage.getItem(currentUser)) || [];
+            let historyDiv = document.getElementById('userHistory');
+            historyDiv.innerHTML = "";
+
+            if (data.length === 0) {
+                historyDiv.innerHTML = `
+                    <div style="text-align: center; padding: 20px; color: #666;">
+                        <div style="font-size: 48px; margin-bottom: 10px;">📅</div>
+                        <div>No attendance records yet</div>
+                        <div style="font-size: 12px; margin-top: 5px;">Use voice or button to check in</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let recentData = data.slice(-5).reverse();
+            
+            recentData.forEach(record => {
+                let div = document.createElement('div');
+                div.style.padding = '12px';
+                div.style.borderBottom = '1px solid #eee';
+                div.style.backgroundColor = record.type === 'Check In' ? '#f0fff4' : '#fff7ed';
+                div.style.borderLeft = record.type === 'Check In' ? '4px solid #10b981' : '4px solid #f59e0b';
+                div.style.marginBottom = '8px';
+                div.style.borderRadius = '5px';
+                
+                div.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>${record.type}</strong> 
+                            <span style="font-size: 11px; background: #e2e8f0; padding: 2px 6px; border-radius: 10px; margin-left: 5px;">
+                                ${record.viaVoice || 'Manual'}
+                            </span>
+                            <div style="font-size: 12px; color: #666; margin-top: 3px;">
+                                ${record.dayOfWeek} • ${record.date}
+                            </div>
+                        </div>
+                        <div style="font-weight: 600; color: #333;">${record.time}</div>
+                    </div>
+                `;
+                historyDiv.appendChild(div);
+            });
+        }
+
+        // Admin functions
+        function loadAdminOverview() {
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+            let totalSalaryPayout = 0;
+            let activeToday = 0;
+            const todayDate = new Date().toLocaleDateString();
+            
+            users.forEach(user => {
+                totalSalaryPayout += (user.baseSalary || 50000);
+                
+                const userKey = `${user.role}_${user.id}`;
+                const userData = JSON.parse(localStorage.getItem(userKey)) || [];
+                if (userData.some(record => record.date === todayDate && record.type === "Check In")) {
+                    activeToday++;
+                }
+            });
+            
+            document.getElementById('totalUsers').textContent = users.length;
+            document.getElementById('activeToday').textContent = activeToday;
+            document.getElementById('totalSalaryPayout').textContent = 
+                `₹${totalSalaryPayout.toLocaleString('en-IN')}`;
+        }
+
+        // Notification system
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = 'notification';
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <div style="font-size: 20px;">
+                        ${type === 'success' ? '✅' : type === 'error' ? '❌' : 'ℹ️'}
+                    </div>
+                    <div>${message}</div>
+                </div>
+            `;
+            
+            notification.style.background = type === 'success' ? '#10b981' : 
+                                          type === 'error' ? '#ef4444' : '#4361ee';
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Initialize demo data
+        window.onload = function() {
+            showSection('loginSection');
+            
+            // Create demo users if not exists
+            if (!localStorage.getItem("users")) {
+                const demoUsers = [
+                    {
+                        name: "John Developer",
+                        email: "john@example.com",
+                        id: "john",
+                        role: "Full Stack Developer",
+                        baseSalary: 85000,
+                        workingHours: 8,
+                        overtimeRate: 600,
+                        password: "123",
+                        department: "Engineering",
+                        joinDate: new Date().toISOString().split('T')[0]
+                    },
+                    {
+                        name: "Jane Analyst",
+                        email: "jane@example.com",
+                        id: "jane",
+                        role: "Data Analyst",
+                        baseSalary: 70000,
+                        workingHours: 8,
+                        overtimeRate: 525,
+                        password: "123",
+                        department: "Analytics",
+                        joinDate: new Date().toISOString().split('T')[0]
+                    }
+                ];
+                localStorage.setItem("users", JSON.stringify(demoUsers));
+                
+                // Add demo attendance with voice records
+                const today = new Date();
+                const yesterday = new Date();
+                yesterday.setDate(yesterday.getDate() - 1);
+                
+                const johnData = [
+                    { 
+                        type: "Check In", 
+                        date: yesterday.toLocaleDateString(), 
+                        time: "09:15 AM",
+                        timestamp: new Date(yesterday.setHours(9,15,0)).toISOString(),
+                        dayOfWeek: yesterday.toLocaleDateString('en-US', { weekday: 'long' }),
+                        viaVoice: 'Voice'
+                    },
+                    { 
+                        type: "Check Out", 
+                        date: yesterday.toLocaleDateString(), 
+                        time: "05:30 PM",
+                        timestamp: new Date(yesterday.setHours(17,30,0)).toISOString(),
+                        dayOfWeek: yesterday.toLocaleDateString('en-US', { weekday: 'long' }),
+                        viaVoice: 'Manual'
+                    },
+                    { 
+                        type: "Check In", 
+                        date: today.toLocaleDateString(), 
+                        time: "08:45 AM",
+                        timestamp: new Date(today.setHours(8,45,0)).toISOString(),
+                        dayOfWeek: today.toLocaleDateString('en-US', { weekday: 'long' }),
+                        viaVoice: 'Voice'
+                    }
+                ];
+                localStorage.setItem("Full Stack Developer_john", JSON.stringify(johnData));
+                
+                const janeData = [
+                    { 
+                        type: "Check In", 
+                        date: yesterday.toLocaleDateString(), 
+                        time: "10:00 AM",
+                        timestamp: new Date(yesterday.setHours(10,0,0)).toISOString(),
+                        dayOfWeek: yesterday.toLocaleDateString('en-US', { weekday: 'long' }),
+                        viaVoice: 'Manual'
+                    }
+                ];
+                localStorage.setItem("Data Analyst_jane", JSON.stringify(janeData));
+            }
+        };
+    </script>
+</body>
+</html>
